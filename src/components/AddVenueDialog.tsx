@@ -8,13 +8,15 @@ interface AddVenueDialogProps {
   lat: number;
   lng: number;
   onClose: () => void;
+  initialAddress?: string;
+  initialCity?: string;
 }
 
-export default function AddVenueDialog({ lat, lng, onClose }: AddVenueDialogProps) {
+export default function AddVenueDialog({ lat, lng, onClose, initialAddress = '', initialCity = '' }: AddVenueDialogProps) {
   const { refresh, setSelectedVenueId, setAddingMarker } = useApp();
   const [name, setName] = useState('');
-  const [city, setCity] = useState('');
-  const [address, setAddress] = useState('');
+  const [city, setCity] = useState(initialCity);
+  const [address, setAddress] = useState(initialAddress);
   const [venueType, setVenueType] = useState<string>(VENUE_TYPES[0]);
   const [capacity, setCapacity] = useState('');
   const [notes, setNotes] = useState('');
