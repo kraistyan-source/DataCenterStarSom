@@ -7,6 +7,7 @@ import { useApp } from '@/contexts/AppContext';
 import { VENUE_TYPE_COLORS } from '@/lib/db';
 import type { Venue } from '@/lib/db';
 import { distanceKm } from '@/lib/distance';
+import { VenueRouteLine } from '@/components/VenueRoute';
 
 // Fix default marker icons
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -122,6 +123,8 @@ function VenueMarker({ venue, isSelected, showLabel, distanceText, onClick }: Ve
   return (
     <Marker
       position={[venue.lat, venue.lng]}
+      alt={`Local: ${venue.name}`}
+      title={venue.name}
       icon={icon}
       eventHandlers={{ click: onClick }}
     >
@@ -222,6 +225,7 @@ export default function EventMap({ onMapClick }: EventMapProps) {
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <MapController />
+        <VenueRouteLine />
         <ZoomTracker onZoomChange={setZoom} />
         <MapClickHandler onMapClick={onMapClick} />
         {settingHomeBase && <HomeBaseClickHandler onSet={handleHomeBaseClick} />}

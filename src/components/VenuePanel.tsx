@@ -18,9 +18,10 @@ import { extractVideoThumbnail } from '@/lib/video-thumbnail';
 import { getPinnedPhotos, togglePinPhoto, type PinnedPhoto } from '@/lib/store';
 import { Progress } from '@/components/ui/progress';
 import { motion, AnimatePresence } from 'framer-motion';
+import { VenueRouteSummary } from '@/components/VenueRoute';
 
 export default function VenuePanel() {
-  const { selectedVenueId, setSelectedVenueId, venues, refresh, openFullscreen } = useApp();
+  const { selectedVenueId, setSelectedVenueId, venues, refresh, openFullscreen, homeBase } = useApp();
   const isMobile = useIsMobile();
   const venue = venues.find(v => v.id === selectedVenueId);
   const [photos, setPhotos] = useState<VenuePhoto[]>([]);
@@ -35,6 +36,8 @@ export default function VenuePanel() {
   const [convertProgress, setConvertProgress] = useState(0);
   const [pinnedPhotos, setPinnedPhotos] = useState<PinnedPhoto[]>(getPinnedPhotos());
   const [dateFilter, setDateFilter] = useState<string>(''); // YYYY-MM-DD or ''
+  const [compact, setCompact] = useState(Boolean(homeBase));
+  useEffect(() => { setCompact(Boolean(homeBase)); }, [selectedVenueId, homeBase]);
 
   const handleTogglePin = useCallback((photoId: string) => {
     const updated = togglePinPhoto(photoId, venue?.id || '');
@@ -354,15 +357,16 @@ export default function VenuePanel() {
   ];
 
   const panelClasses = isMobile
-    ? 'fixed inset-x-0 bottom-0 h-[85vh] bg-card border-t border-border z-[2000] flex flex-col overflow-hidden rounded-t-xl'
+    ? `fixed inset-x-0 bottom-14 ${compact ? 'max-h-[40vh]' : 'h-[80vh]'} bg-card border-t border-border z-[2000] flex flex-col overflow-hidden rounded-t-xl`
     : 'absolute right-0 top-0 h-full w-[400px] bg-card border-l border-border z-[1000] flex flex-col overflow-hidden';
 
   return (
     <AnimatePresence>
       <motion.div
-        initial={isMobile ? { y: '100%' } : { x: '100%' }}
-        animate={isMobile ? { y: 0 } : { x: 0 }}
-        exit={isMobile ? { y: '100%' } : { x: '100%' }}
+        key={isMobile ? 'mobile-venue-panel' : 'desktop-venue-panel'}
+        initial={isMobile ? { x: 0, y: '100%' } : { x: '100%', y: 0 }}
+        animate={{ x: 0, y: 0 }}
+        exit={isMobile ? { x: 0, y: '100%' } : { x: '100%', y: 0 }}
         transition={{ type: 'tween' as const, duration: 0.3 }}
         className={panelClasses}
       >
@@ -389,11 +393,14 @@ export default function VenuePanel() {
             <h2 className="text-sm font-semibold text-foreground truncate">{venue.name}</h2>
             <p className="text-[10px] text-muted-foreground mt-0.5">{venue.city} · {venue.venueType}</p>
           </div>
-          <button onClick={() => setSelectedVenueId(null)} className="text-muted-foreground hover:text-foreground ml-2 mt-0.5">
+          <button aria-label="Fechar local" onClick={() => setSelectedVenueId(null)} className="text-muted-foreground hover:text-foreground ml-2 mt-0.5">
             <X className="w-4 h-4" />
           </button>
         </div>
 
+        <VenueRouteSummary />
+        {isMobile && <button onClick={() => setCompact(value => !value)} className="shrink-0 px-4 py-2 text-xs text-primary border-b border-border">{compact ? 'Ver fotos e detalhes' : 'Ver trajeto no mapa'}</button>}
+        <div className={isMobile && compact ? 'hidden' : 'contents'}>
         {/* Tabs */}
         <div className="flex border-b border-border">
           {tabs.map(t => (
@@ -523,6 +530,7 @@ export default function VenuePanel() {
               )}
             </div>
           )}
+        </div>
         </div>
       </motion.div>
     </AnimatePresence>
